@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="LinkShrink/LinkShrink.csproj" />
+  <Project Path="LinkShrink/tests/UrlShortener.Tests/UrlShortener.Tests.csproj" />
+</Solution>

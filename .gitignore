@@ -1,0 +1,72 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Tt]est[Rr]esults/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rm/
+[Aa]rm64/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# Rider / ReSharper / other IDEs
+.idea/
+_ReSharper*/
+*.DotSettings.user
+*.sln.iml
+
+# NuGet and package caches
+packages/
+*.nupkg
+*.snupkg
+.nuget/
+
+# Generated test and coverage results
+coverage/
+coverage.*
+*.coverage
+*.coveragexml
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+secrets.json
+secrets.*.json
+appsettings.Local.json
+appsettings.*.Local.json
+
+# Agent instructions and generated data-flow documentation
+**/AGENTS.md
+**/AGENT.md
+**/DATA_FLOW.md
+**/DATA-FLOW.md
+
+# Local agent working directories
+.agent/
+.agents/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/

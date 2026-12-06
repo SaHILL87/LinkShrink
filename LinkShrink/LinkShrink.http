@@ -1,0 +1,29 @@
+@LinkShrink_HostAddress = http://localhost:5062
+
+### Create a short URL with ttlSeconds (no auth enforced yet; optional X-Dev-User-Id header)
+POST {{LinkShrink_HostAddress}}/api/v1/urls
+Content-Type: application/json
+X-Dev-User-Id: dev-user
+
+{
+  "longUrl": "HTTPS://Example.COM:443/Docs/Page?b=2&a=1#top",
+  "ttlSeconds": 3600
+}
+
+### Create a short URL without expiry (Development auth defaults to dev-user if header omitted)
+POST {{LinkShrink_HostAddress}}/api/v1/urls
+Content-Type: application/json
+
+{
+  "longUrl": "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/overview",
+  "expiresAt": null
+}
+
+### Follow a short URL (not implemented yet)
+GET {{LinkShrink_HostAddress}}/AbCd1234
+
+### Liveness & Readiness Probes
+GET {{LinkShrink_HostAddress}}/health/live
+
+###
+GET {{LinkShrink_HostAddress}}/health/ready
