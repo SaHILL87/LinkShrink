@@ -42,6 +42,8 @@ coverage.*
 !.env.example
 secrets.json
 secrets.*.json
+Confidential.json
+confidential.json
 appsettings.Local.json
 appsettings.*.Local.json
 

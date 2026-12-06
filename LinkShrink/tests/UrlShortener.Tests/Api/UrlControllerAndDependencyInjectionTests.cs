@@ -8,6 +8,7 @@ using LinkShrink.Application.Validators;
 using LinkShrink.Domain.Interfaces;
 using LinkShrink.Infrastructure.Configuration;
 using LinkShrink.Infrastructure.IdGeneration;
+using LinkShrink.Infrastructure.Persistence;
 using LinkShrink.Infrastructure.Persistence.Repositories;
 using LinkShrink.Tests.Helpers;
 using Microsoft.AspNetCore.Http;
@@ -113,7 +114,37 @@ public sealed class UrlControllerAndDependencyInjectionTests
             {
                 ["App:Snowflake:CustomEpoch"] = "1735689600000",
                 ["App:Snowflake:WorkerId"] = "0",
-                ["App:UrlShortener:PublicBaseUrl"] = "http://localhost:5062"
+                ["App:UrlShortener:PublicBaseUrl"] = "http://localhost:5062",
+                ["ConnectionStrings:PostgreSql"] = "Host=localhost;Port=5432;Database=linkshrink;Username=postgres;Password=test"
+            })
+            .Build();
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddLinkShrinkServices(validConfig);
+
+        using var provider = services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateScopes = true
+        });
+        using var scope = provider.CreateScope();
+
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<LinkShrinkDbContext>());
+        Assert.IsType<PostgresShortUrlRepository>(scope.ServiceProvider.GetRequiredService<IShortUrlRepository>());
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<IIdGenerator>());
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<IShortenUrlCommandHandler>());
+    }
+
+    [Fact]
+    public void AddLinkShrinkServices_SupportsDefaultConnectionFallback()
+    {
+        var validConfig = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["App:Snowflake:CustomEpoch"] = "1735689600000",
+                ["App:Snowflake:WorkerId"] = "0",
+                ["App:UrlShortener:PublicBaseUrl"] = "http://localhost:5062",
+                ["ConnectionStrings:DefaultConnection"] = "Host=localhost;Port=5432;Database=linkshrink;Username=postgres;Password=test"
             })
             .Build();
 
@@ -122,9 +153,8 @@ public sealed class UrlControllerAndDependencyInjectionTests
         services.AddLinkShrinkServices(validConfig);
 
         using var provider = services.BuildServiceProvider();
-        Assert.NotNull(provider.GetRequiredService<IShortUrlRepository>());
-        Assert.NotNull(provider.GetRequiredService<IIdGenerator>());
-        Assert.NotNull(provider.GetRequiredService<IShortenUrlCommandHandler>());
+        var options = provider.GetRequiredService<IOptions<DatabaseOptions>>().Value;
+        Assert.Contains("Database=linkshrink", options.ConnectionString, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -134,7 +164,8 @@ public sealed class UrlControllerAndDependencyInjectionTests
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["App:Snowflake:CustomEpoch"] = "1735689600000",
-                ["App:Snowflake:WorkerId"] = "0"
+                ["App:Snowflake:WorkerId"] = "0",
+                ["ConnectionStrings:PostgreSql"] = "Host=localhost;Database=linkshrink;Username=postgres;Password=test"
             })
             .Build();
 
@@ -146,6 +177,33 @@ public sealed class UrlControllerAndDependencyInjectionTests
         var validator = provider.GetRequiredService<IValidateOptions<UrlShortenerOptions>>();
         var result = validator.Validate(Options.DefaultName, new UrlShortenerOptions());
         Assert.True(result.Failed);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("Host=localhost")]
+    [InlineData("not-a-valid-connection-string")]
+    public void AddLinkShrinkServices_RejectsMissingOrInvalidPostgresConnectionString(string? connectionString)
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["App:Snowflake:CustomEpoch"] = "1735689600000",
+                ["App:Snowflake:WorkerId"] = "0",
+                ["App:UrlShortener:PublicBaseUrl"] = "http://localhost:5062",
+                ["ConnectionStrings:PostgreSql"] = connectionString
+            })
+            .Build();
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddLinkShrinkServices(config);
+
+        using var provider = services.BuildServiceProvider();
+        Assert.Throws<OptionsValidationException>(() =>
+            provider.GetRequiredService<IOptions<DatabaseOptions>>().Value);
     }
 
     private sealed class TestLease(long workerId) : IWorkerIdLease

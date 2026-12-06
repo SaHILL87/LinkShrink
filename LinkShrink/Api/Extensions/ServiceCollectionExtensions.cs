@@ -5,8 +5,11 @@ using LinkShrink.Application.Validators;
 using LinkShrink.Domain.Interfaces;
 using LinkShrink.Infrastructure.Configuration;
 using LinkShrink.Infrastructure.IdGeneration;
+using LinkShrink.Infrastructure.Persistence;
 using LinkShrink.Infrastructure.Persistence.Repositories;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Npgsql;
 
 namespace LinkShrink.Api.Extensions;
 
@@ -40,6 +43,16 @@ public static class ServiceCollectionExtensions
         services.AddOptions<DevelopmentAuthOptions>()
             .Bind(configuration.GetSection(DevelopmentAuthOptions.SectionName));
 
+        services.AddOptions<DatabaseOptions>()
+            .Configure(options =>
+            {
+                options.ConnectionString = ResolvePostgresConnectionString(configuration);
+            })
+            .Validate(
+                options => IsValidPostgresConnectionString(options.ConnectionString),
+                "ConnectionStrings:PostgreSql (or ConnectionStrings:DefaultConnection) must be a valid PostgreSQL connection string with Host and Database.")
+            .ValidateOnStart();
+
         services.AddSingleton<IUrlShortenerSettings, UrlShortenerSettings>();
         services.AddSingleton<IWorkerIdLease, StaticWorkerIdLease>();
         services.AddSingleton<IIdGenerator>(sp =>
@@ -50,8 +63,15 @@ public static class ServiceCollectionExtensions
             return new SnowflakeIdGenerator(timeProvider, workerIdLease, snowflakeOptions.CustomEpoch);
         });
 
-        // Temporary dummy repository until PostgreSQL + EF Core persistence is wired.
-        services.AddSingleton<IShortUrlRepository, DummyShortUrlRepository>();
+        services.AddDbContext<LinkShrinkDbContext>((serviceProvider, options) =>
+        {
+            var connectionString = serviceProvider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString;
+            options.UseNpgsql(
+                connectionString,
+                npgsql => npgsql.MigrationsAssembly(typeof(LinkShrinkDbContext).Assembly.FullName));
+        });
+
+        services.AddScoped<IShortUrlRepository, PostgresShortUrlRepository>();
 
         services.AddSingleton<ShortenUrlCommandValidator>();
         services.AddScoped<IShortenUrlCommandHandler, ShortenUrlCommandHandler>();
@@ -63,6 +83,30 @@ public static class ServiceCollectionExtensions
         services.AddHealthChecks();
 
         return services;
+    }
+
+    private static string ResolvePostgresConnectionString(IConfiguration configuration) =>
+        configuration.GetConnectionString(DatabaseOptions.ConnectionStringName)
+        ?? configuration.GetConnectionString(DatabaseOptions.FallbackConnectionStringName)
+        ?? string.Empty;
+
+    private static bool IsValidPostgresConnectionString(string? connectionString)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            return false;
+        }
+
+        try
+        {
+            var builder = new NpgsqlConnectionStringBuilder(connectionString);
+            return !string.IsNullOrWhiteSpace(builder.Host)
+                && !string.IsNullOrWhiteSpace(builder.Database);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
     }
 
     private static bool IsValidPublicBaseUrl(UrlShortenerOptions options)
