@@ -65,10 +65,8 @@ namespace LinkShrink.Infrastructure.Persistence.Migrations
                         .HasColumnName("short_code")
                         .UseCollation("C");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("varchar(256)")
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
                     b.HasKey("Id")
@@ -92,6 +90,47 @@ namespace LinkShrink.Infrastructure.Persistence.Migrations
                         .HasFilter("is_disabled = false");
 
                     b.ToTable("url_mappings", (string)null);
+                });
+
+            modelBuilder.Entity("LinkShrink.Infrastructure.Persistence.DTO.UserDto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("varchar(320)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("password_hash");
+
+                    b.HasKey("Id")
+                        .HasName("pk_users");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("ux_users_email");
+
+                    b.ToTable("users", (string)null);
+                });
+
+            modelBuilder.Entity("LinkShrink.Infrastructure.Persistence.DTO.UrlMappingDto", b =>
+                {
+                    b.HasOne("LinkShrink.Infrastructure.Persistence.DTO.UserDto", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_url_mappings_users_user_id");
                 });
 #pragma warning restore 612, 618
         }

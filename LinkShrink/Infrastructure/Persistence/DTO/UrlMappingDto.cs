@@ -16,7 +16,7 @@ public sealed class UrlMappingDto
 
     public byte[] LongUrlHash { get; set; } = [];
 
-    public string UserId { get; set; } = string.Empty;
+    public Guid UserId { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
 

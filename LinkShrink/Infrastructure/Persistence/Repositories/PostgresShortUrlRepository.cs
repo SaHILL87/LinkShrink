@@ -23,12 +23,16 @@ public sealed class PostgresShortUrlRepository : IShortUrlRepository
     }
 
     public async Task<ShortUrl?> FindActiveByUserAndHashAsync(
-        string userId,
+        Guid userId,
         byte[] longUrlHash,
         DateTimeOffset now,
         CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        if (userId == Guid.Empty)
+        {
+            throw new ArgumentException("Owner user ID is required.", nameof(userId));
+        }
+
         ArgumentNullException.ThrowIfNull(longUrlHash);
 
         var utcNow = now.ToUniversalTime();

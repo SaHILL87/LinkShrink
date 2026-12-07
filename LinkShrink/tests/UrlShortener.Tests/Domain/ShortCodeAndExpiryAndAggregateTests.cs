@@ -55,15 +55,16 @@ public sealed class ShortCodeAndExpiryAndAggregateTests
     {
         var now = new DateTimeOffset(2026, 12, 5, 0, 0, 0, TimeSpan.Zero);
         const long snowflakeId = 254_758_669_516_812_295L;
+        var userId = Guid.Parse("3f1c9a52-7b1e-4c2a-9d0e-5a6f1b2c3d4e");
         var originalUrl = OriginalUrl.Create("https://example.com/path");
         Assert.True(Expiry.TryFromTtlSeconds(3600, now, out var expiry, out _));
 
-        var shortUrl = ShortUrl.Create(snowflakeId, originalUrl, "user-1", expiry!, now);
+        var shortUrl = ShortUrl.Create(snowflakeId, originalUrl, userId, expiry!, now);
 
         Assert.Equal(snowflakeId, shortUrl.Id);
         Assert.Equal("iONreVZsyP", shortUrl.ShortCode.Value);
         Assert.Equal("https://example.com/path", shortUrl.OriginalUrl.Value);
-        Assert.Equal("user-1", shortUrl.UserId);
+        Assert.Equal(userId, shortUrl.UserId);
         Assert.Equal(now, shortUrl.CreatedAt);
         Assert.Equal(now.AddSeconds(3600), shortUrl.Expiry.ExpiresAt);
         Assert.Equal(0, shortUrl.ClickCount);
@@ -74,13 +75,15 @@ public sealed class ShortCodeAndExpiryAndAggregateTests
         var typedEvent = Assert.IsType<ShortUrlCreated>(createdEvent);
         Assert.Equal(snowflakeId, typedEvent.ShortUrlId);
         Assert.Equal("iONreVZsyP", typedEvent.ShortCode);
+        Assert.Equal(userId, typedEvent.UserId);
     }
 
     [Fact]
     public void ShortUrl_Disable_SetsDisabledAndRaisesEventOnce()
     {
         var now = new DateTimeOffset(2026, 12, 5, 0, 0, 0, TimeSpan.Zero);
-        var shortUrl = ShortUrl.Create(12345, OriginalUrl.Create("https://example.com"), "user-1", Expiry.None, now);
+        var userId = Guid.Parse("3f1c9a52-7b1e-4c2a-9d0e-5a6f1b2c3d4e");
+        var shortUrl = ShortUrl.Create(12345, OriginalUrl.Create("https://example.com"), userId, Expiry.None, now);
         shortUrl.ClearDomainEvents();
 
         shortUrl.Disable(now.AddMinutes(1));

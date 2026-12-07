@@ -14,7 +14,7 @@ public sealed class ShortUrl : AggregateRoot<long>
         long id,
         ShortCode shortCode,
         OriginalUrl originalUrl,
-        string userId,
+        Guid userId,
         DateTimeOffset createdAt,
         Expiry expiry,
         long clickCount,
@@ -34,7 +34,7 @@ public sealed class ShortUrl : AggregateRoot<long>
 
     public OriginalUrl OriginalUrl { get; private set; } = default!;
 
-    public string UserId { get; private set; } = string.Empty;
+    public Guid UserId { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
 
@@ -47,7 +47,7 @@ public sealed class ShortUrl : AggregateRoot<long>
     public static ShortUrl Create(
         long id,
         OriginalUrl originalUrl,
-        string userId,
+        Guid userId,
         Expiry expiry,
         DateTimeOffset now)
     {
@@ -57,7 +57,11 @@ public sealed class ShortUrl : AggregateRoot<long>
         }
 
         ArgumentNullException.ThrowIfNull(originalUrl);
-        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        if (userId == Guid.Empty)
+        {
+            throw new ArgumentException("Owner user ID is required.", nameof(userId));
+        }
+
         ArgumentNullException.ThrowIfNull(expiry);
 
         var utcNow = now.ToUniversalTime();
@@ -71,7 +75,7 @@ public sealed class ShortUrl : AggregateRoot<long>
             id,
             shortCode,
             originalUrl,
-            userId.Trim(),
+            userId,
             utcNow,
             expiry,
             clickCount: 0,
@@ -93,7 +97,7 @@ public sealed class ShortUrl : AggregateRoot<long>
         long id,
         ShortCode shortCode,
         OriginalUrl originalUrl,
-        string userId,
+        Guid userId,
         DateTimeOffset createdAt,
         Expiry expiry,
         long clickCount,
@@ -101,7 +105,11 @@ public sealed class ShortUrl : AggregateRoot<long>
     {
         ArgumentNullException.ThrowIfNull(shortCode);
         ArgumentNullException.ThrowIfNull(originalUrl);
-        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        if (userId == Guid.Empty)
+        {
+            throw new ArgumentException("Owner user ID is required.", nameof(userId));
+        }
+
         ArgumentNullException.ThrowIfNull(expiry);
 
         return new ShortUrl(

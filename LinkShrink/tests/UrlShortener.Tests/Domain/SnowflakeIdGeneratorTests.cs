@@ -1,4 +1,5 @@
-using LinkShrink.Infrastructure.IdGeneration;
+using LinkShrink.Infrastructure.IdGeneration.Implementations;
+using LinkShrink.Infrastructure.IdGeneration.Interfaces;
 using LinkShrink.Tests.Helpers;
 using Xunit;
 

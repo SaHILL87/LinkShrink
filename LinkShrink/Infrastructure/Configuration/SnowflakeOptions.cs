@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using LinkShrink.Infrastructure.IdGeneration;
+using LinkShrink.Infrastructure.IdGeneration.Implementations;
 
 namespace LinkShrink.Infrastructure.Configuration;
 

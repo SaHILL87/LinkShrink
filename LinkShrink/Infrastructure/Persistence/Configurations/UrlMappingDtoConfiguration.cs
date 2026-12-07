@@ -9,6 +9,7 @@ public sealed class UrlMappingDtoConfiguration : IEntityTypeConfiguration<UrlMap
 {
     public const string TableName = "url_mappings";
     public const string PrimaryKeyName = "pk_url_mappings";
+    public const string UserForeignKeyName = "fk_url_mappings_users_user_id";
     public const string ShortCodeUniqueIndexName = "ux_url_mappings_short_code";
     public const string ActiveUserUrlHashUniqueIndexName = "ux_url_mappings_active_user_hash";
     public const string UserIdDescendingIndexName = "ix_urls_user_id";
@@ -44,9 +45,14 @@ public sealed class UrlMappingDtoConfiguration : IEntityTypeConfiguration<UrlMap
 
         builder.Property(x => x.UserId)
             .HasColumnName("user_id")
-            .HasColumnType("varchar(256)")
-            .HasMaxLength(256)
+            .HasColumnType("uuid")
             .IsRequired();
+
+        builder.HasOne<UserDto>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .HasConstraintName(UserForeignKeyName)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.Property(x => x.CreatedAt)
             .HasColumnName("created_at")

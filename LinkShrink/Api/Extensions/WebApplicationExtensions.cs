@@ -13,6 +13,9 @@ public static class WebApplicationExtensions
             app.MapOpenApi();
         }
 
+        app.UseAuthentication();
+        app.UseAuthorization();
+
         app.MapControllers();
         app.MapHealthChecks("/health/live");
 

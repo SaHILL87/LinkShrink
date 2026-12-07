@@ -1,7 +1,7 @@
 using LinkShrink.Application.Common;
 using LinkShrink.Application.Models;
 
-namespace LinkShrink.Application.Handlers.Commands;
+namespace LinkShrink.Application.Handlers.Commands.Interfaces;
 
 public interface IShortenUrlCommandHandler
 {

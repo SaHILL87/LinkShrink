@@ -20,6 +20,15 @@ public sealed record AppError(
         IReadOnlyDictionary<string, string[]>? fieldErrors = null) =>
         new(ErrorType.Validation, "validation_error", message, fieldErrors);
 
+    public static AppError Unauthorized(string code, string message) =>
+        new(ErrorType.Unauthorized, code, message);
+
+    public static AppError NotFound(string code, string message) =>
+        new(ErrorType.NotFound, code, message);
+
+    public static AppError Conflict(string code, string message) =>
+        new(ErrorType.Conflict, code, message);
+
     public static AppError ServiceUnavailable(string code, string message) =>
         new(ErrorType.ServiceUnavailable, code, message);
 }

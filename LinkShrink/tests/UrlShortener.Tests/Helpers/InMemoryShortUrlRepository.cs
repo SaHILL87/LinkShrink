@@ -3,25 +3,25 @@ using LinkShrink.Domain.Interfaces;
 using LinkShrink.Domain.ValueObjects;
 using Microsoft.Extensions.Logging;
 
-namespace LinkShrink.Infrastructure.Persistence.Repositories;
+namespace LinkShrink.Tests.Helpers;
 
 /// <summary>
-/// Temporary in-memory dummy repository simulating PostgreSQL persistence while no database is connected.
+/// In-memory repository fake for tests that exercise URL shortening without PostgreSQL.
 /// </summary>
-public sealed class DummyShortUrlRepository : IShortUrlRepository
+public sealed class InMemoryShortUrlRepository : IShortUrlRepository
 {
     private readonly Lock _sync = new();
     private readonly Dictionary<string, ShortUrl> _byShortCode = new(StringComparer.Ordinal);
-    private readonly Dictionary<(string UserId, string HashHex), ShortUrl> _activeByUserAndHash = new();
-    private readonly ILogger<DummyShortUrlRepository> _logger;
+    private readonly Dictionary<(Guid UserId, string HashHex), ShortUrl> _activeByUserAndHash = new();
+    private readonly ILogger<InMemoryShortUrlRepository> _logger;
 
-    public DummyShortUrlRepository(ILogger<DummyShortUrlRepository> logger)
+    public InMemoryShortUrlRepository(ILogger<InMemoryShortUrlRepository> logger)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     public Task<ShortUrl?> FindActiveByUserAndHashAsync(
-        string userId,
+        Guid userId,
         byte[] longUrlHash,
         DateTimeOffset now,
         CancellationToken cancellationToken = default)
@@ -36,7 +36,7 @@ public sealed class DummyShortUrlRepository : IShortUrlRepository
                 if (existing.IsActive(now))
                 {
                     _logger.LogDebug(
-                        "Dummy DB lookup hit active mapping {ShortCode} ({ShortUrlId}) for user {UserId}.",
+                        "In-memory repository lookup hit active mapping {ShortCode} ({ShortUrlId}) for user {UserId}.",
                         existing.ShortCode.Value,
                         existing.Id,
                         userId);
@@ -47,7 +47,7 @@ public sealed class DummyShortUrlRepository : IShortUrlRepository
             }
         }
 
-        _logger.LogDebug("Dummy DB lookup missed active mapping for user {UserId}.", userId);
+        _logger.LogDebug("In-memory repository lookup missed active mapping for user {UserId}.", userId);
         return Task.FromResult<ShortUrl?>(null);
     }
 
@@ -102,7 +102,7 @@ public sealed class DummyShortUrlRepository : IShortUrlRepository
             _activeByUserAndHash[hashKey] = stored;
 
             _logger.LogInformation(
-                "Dummy DB insert simulated for ShortUrl {ShortUrlId} ({ShortCode}) -> {LongUrl}.",
+                "In-memory repository stored ShortUrl {ShortUrlId} ({ShortCode}) -> {LongUrl}.",
                 stored.Id,
                 stored.ShortCode.Value,
                 stored.OriginalUrl.Value);

@@ -6,7 +6,7 @@ namespace LinkShrink.Domain.Interfaces;
 public interface IShortUrlRepository
 {
     Task<ShortUrl?> FindActiveByUserAndHashAsync(
-        string userId,
+        Guid userId,
         byte[] longUrlHash,
         DateTimeOffset now,
         CancellationToken cancellationToken = default);

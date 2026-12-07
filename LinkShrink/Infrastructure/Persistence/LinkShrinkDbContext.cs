@@ -10,6 +10,8 @@ public sealed class LinkShrinkDbContext : DbContext
     {
     }
 
+    public DbSet<UserDto> Users => Set<UserDto>();
+
     public DbSet<UrlMappingDto> UrlMappings => Set<UrlMappingDto>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -18,6 +18,7 @@ public sealed class LayerDependencyTests
             "LinkShrink.Api",
             "Microsoft.AspNetCore",
             "Microsoft.EntityFrameworkCore",
+            "Microsoft.IdentityModel",
             "Npgsql",
             "StackExchange.Redis",
             "Microsoft.Extensions.Caching.Hybrid",
@@ -37,6 +38,7 @@ public sealed class LayerDependencyTests
             "LinkShrink.Api",
             "Microsoft.AspNetCore",
             "Microsoft.EntityFrameworkCore",
+            "Microsoft.IdentityModel",
             "Npgsql",
             "StackExchange.Redis",
             "Microsoft.Extensions.Options"

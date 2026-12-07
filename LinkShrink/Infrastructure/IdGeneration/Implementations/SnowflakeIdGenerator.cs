@@ -1,6 +1,7 @@
 using LinkShrink.Application.Interfaces;
+using LinkShrink.Infrastructure.IdGeneration.Interfaces;
 
-namespace LinkShrink.Infrastructure.IdGeneration;
+namespace LinkShrink.Infrastructure.IdGeneration.Implementations;
 
 public sealed class SnowflakeIdGenerator : IIdGenerator
 {

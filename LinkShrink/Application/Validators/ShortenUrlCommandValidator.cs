@@ -23,7 +23,7 @@ public sealed class ShortenUrlCommandValidator
 
         var fieldErrors = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 
-        if (string.IsNullOrWhiteSpace(command.UserId))
+        if (command.UserId == Guid.Empty)
         {
             AddError(fieldErrors, "userId", "Owner identity is required.");
         }

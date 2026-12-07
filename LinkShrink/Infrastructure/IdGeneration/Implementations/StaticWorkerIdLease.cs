@@ -1,7 +1,8 @@
 using LinkShrink.Infrastructure.Configuration;
+using LinkShrink.Infrastructure.IdGeneration.Interfaces;
 using Microsoft.Extensions.Options;
 
-namespace LinkShrink.Infrastructure.IdGeneration;
+namespace LinkShrink.Infrastructure.IdGeneration.Implementations;
 
 /// <summary>
 /// Temporary development/single-node worker-ID lease backed by configuration.

@@ -5,5 +5,5 @@ namespace LinkShrink.Domain.Events;
 public sealed record ShortUrlDisabled(
     long ShortUrlId,
     string ShortCode,
-    string UserId,
+    Guid UserId,
     DateTimeOffset OccurredAt) : IDomainEvent;

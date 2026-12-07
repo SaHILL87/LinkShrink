@@ -1,4 +1,4 @@
-namespace LinkShrink.Infrastructure.IdGeneration;
+namespace LinkShrink.Infrastructure.IdGeneration.Interfaces;
 
 public interface IWorkerIdLease
 {

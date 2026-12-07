@@ -6,7 +6,7 @@ public sealed record ShortUrlCreated(
     long ShortUrlId,
     string ShortCode,
     string LongUrl,
-    string UserId,
+    Guid UserId,
     DateTimeOffset CreatedAt,
     DateTimeOffset? ExpiresAt,
     DateTimeOffset OccurredAt) : IDomainEvent;

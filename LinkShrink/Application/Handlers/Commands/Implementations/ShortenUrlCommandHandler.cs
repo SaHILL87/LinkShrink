@@ -1,4 +1,5 @@
 using LinkShrink.Application.Common;
+using LinkShrink.Application.Handlers.Commands.Interfaces;
 using LinkShrink.Application.Interfaces;
 using LinkShrink.Application.Models;
 using LinkShrink.Application.Validators;
@@ -6,7 +7,7 @@ using LinkShrink.Domain.Aggregates;
 using LinkShrink.Domain.Interfaces;
 using Microsoft.Extensions.Logging;
 
-namespace LinkShrink.Application.Handlers.Commands;
+namespace LinkShrink.Application.Handlers.Commands.Implementations;
 
 public sealed class ShortenUrlCommandHandler : IShortenUrlCommandHandler
 {
@@ -48,9 +49,9 @@ public sealed class ShortenUrlCommandHandler : IShortenUrlCommandHandler
             return Result<ShortenUrlResult>.Failure(validationError!);
         }
 
-        var normalizedUserId = command.UserId.Trim();
+        var userId = command.UserId;
         var existing = await _shortUrlRepository.FindActiveByUserAndHashAsync(
-            normalizedUserId,
+            userId,
             validated.OriginalUrl.Hash,
             now,
             cancellationToken);
@@ -79,7 +80,7 @@ public sealed class ShortenUrlCommandHandler : IShortenUrlCommandHandler
             var shortUrl = ShortUrl.Create(
                 id,
                 validated.OriginalUrl,
-                normalizedUserId,
+                userId,
                 validated.Expiry,
                 now);
 

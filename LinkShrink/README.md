@@ -95,9 +95,12 @@ Default URLs from [Properties/launchSettings.json](Properties/launchSettings.jso
 - HTTP profile: `http://localhost:5062`
 - HTTPS profile: `https://localhost:7198;http://localhost:5062`
 
-Currently active endpoints verified in [WebApplicationExtensions.cs](Api/Extensions/WebApplicationExtensions.cs) and [UrlController.cs](Api/Controllers/v1/UrlController.cs):
-- `POST /api/v1/urls/shrink` (prototype endpoint without auth, persisting `url_mappings` in PostgreSQL via `PostgresShortUrlRepository` and `LinkShrinkDbContext`)
+Currently active endpoints verified in [WebApplicationExtensions.cs](Api/Extensions/WebApplicationExtensions.cs), [AuthController.cs](Api/Controllers/v1/AuthController.cs), and [UrlController.cs](Api/Controllers/v1/UrlController.cs):
+- `POST /api/v1/auth/register` (public registration backed by PostgreSQL `users` and `PasswordHasher`)
+- `POST /api/v1/auth/login` (public login issuing HS256 JWT bearer tokens)
+- `GET /api/v1/auth/me` (JWT-authenticated current user lookup)
+- `POST /api/v1/urls/shrink` (JWT-authenticated URL shortening persisting `url_mappings` in PostgreSQL via `PostgresShortUrlRepository`)
 - `GET /health/live`
 - `GET /openapi/v1.json` (Development environment only)
 
-Sample HTTP requests and local defaults live in [LinkShrink.http](LinkShrink.http) (note: currently targets `/api/v1/urls`), [appsettings.json](appsettings.json), [appsettings.Development.json](appsettings.Development.json), and gitignored `Api/Confidential.json` (`ConnectionStrings:PostgreSql`).
+Sample HTTP requests and local defaults live in [LinkShrink.http](LinkShrink.http), [appsettings.json](appsettings.json), [appsettings.Development.json](appsettings.Development.json), and gitignored `Api/Confidential.json` (`ConnectionStrings:PostgreSql` and `App:Jwt:SigningKey`).
